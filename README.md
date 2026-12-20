@@ -1,0 +1,1 @@
+Setup project and .gitignore
