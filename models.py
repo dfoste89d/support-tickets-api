@@ -17,3 +17,6 @@ class Ticket(TicketCreate):
     id: int
     status: TicketStatus = "open"
     created_at: datetime
+
+class TicketUpdate(BaseModel):
+    status: TicketStatus

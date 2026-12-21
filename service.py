@@ -37,3 +37,11 @@ class TicketService:
         if status is not None:
             return [t for t in tickets if t.status == status]
         return tickets
+
+    def update_status(self, ticket_id: int, new_status: TicketStatus) -> Ticket:
+        with self.repo.lock:
+            ticket = self.repo.get(ticket_id)
+            if ticket is None:
+                raise TicketNotFound("Ticket not found")
+            updated = ticket.model_copy(update={"status": new_status})
+            return self.repo.save(updated)

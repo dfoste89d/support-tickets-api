@@ -100,3 +100,21 @@ def test_list_tickets_with_status_filter():
     closed_tickets = client.get("/tickets?status=closed")
     assert closed_tickets.status_code == 200
     assert len(closed_tickets.json()) == 0
+
+def test_close_ticket_allows_recreating_same_email_and_title():
+    client = make_client()
+    payload = {
+        "title": "Cannot log in",
+        "customer_email": "sara@example.com",
+    }
+    first = client.post("/tickets", json=payload)
+    assert first.status_code == 201
+    ticket_id = first.json()["id"]
+
+    closed = client.patch(f"/tickets/{ticket_id}", json={"status": "closed"})
+    assert closed.status_code == 200
+    assert closed.json()["status"] == "closed"
+
+    second = client.post("/tickets", json=payload)
+    assert second.status_code == 201
+    assert second.json()["id"] != ticket_id

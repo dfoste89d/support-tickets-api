@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 from typing import Optional
-
+from models import Ticket, TicketCreate, TicketStatus, TicketUpdate
 from fastapi import APIRouter, Depends, Query, status
-
 from models import Ticket, TicketCreate, TicketStatus
 from service import TicketService
 
@@ -37,3 +36,11 @@ def list_tickets(
     service: TicketService = Depends(get_service),
 ) -> list[Ticket]:
     return service.list(status=ticket_status)
+
+@router.patch("/{ticket_id}", response_model=Ticket)
+def update_ticket_status(
+    ticket_id: int,
+    data: TicketUpdate,
+    service: TicketService = Depends(get_service),
+) -> Ticket:
+    return service.update_status(ticket_id, data.status)
